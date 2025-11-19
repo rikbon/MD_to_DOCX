@@ -179,97 +179,175 @@ def convert_md_to_docx(md_file_path):
     with open(md_file_path, 'r') as f:
         md_text = f.read()
 
-    # Split the markdown text into blocks
-    # A block is a sequence of lines separated by one or more blank lines.
-    blocks = md_text.split('\n\n')
+def convert_md_to_docx(md_file_path):
+    """
+    Converts a Markdown file to a DOCX file with a Table of Contents.
+    """
+    if not os.path.exists(md_file_path):
+        print(f"Error: File not found at {md_file_path}")
+        return
 
-    for block in blocks:
-        lines = block.split('\n')
-        first_line = lines[0]
+    document = Document()
+    document.add_heading('Table of Contents', level=1)
+    add_toc(document)
 
-        if first_line.startswith('# '):
-            document.add_heading(first_line[2:], level=1)
-        elif first_line.startswith('## '):
-            document.add_heading(first_line[3:], level=2)
-        elif first_line.startswith('### '):
-            document.add_heading(first_line[4:], level=3)
-        elif first_line.startswith('```'):
-            # Code block
-            # Remove the first and last lines (fences)
-            code_content = '\n'.join(lines[1:-1])
-            p = document.add_paragraph() # Use default style
-            run = p.add_run(code_content)
-            run.font.name = 'Courier New'
-            run.font.size = Pt(10)
-        elif first_line.startswith('> '):
-            # Blockquotes can span multiple lines
-            blockquote_text = '\n'.join([line[2:] if line.startswith('> ') else line for line in lines])
-            document.add_paragraph(blockquote_text, style='Quote')
-        elif first_line.startswith('- ') or re.match(r'^\\d+\. ', first_line):
-            # Handle lists (unordered and ordered, including nested)
-            current_list_type = None # 'bullet' or 'number'
-            current_indent_level = 0
-            
-            for line in lines:
-                indent_level = len(line) - len(line.lstrip(' '))
-                stripped_line = line.lstrip(' ')
+    with open(md_file_path, 'r') as f:
+        md_text = f.read()
 
+    lines = md_text.splitlines()
+    
+    current_paragraph_lines = []
+    in_code_block = False
+    code_block_content = []
+    in_blockquote = False
+    blockquote_lines = []
+    in_list = False
+    list_lines = []
+
+    def process_current_paragraph():
+        nonlocal current_paragraph_lines
+        if current_paragraph_lines:
+            p = document.add_paragraph()
+            add_formatted_runs(p, ' '.join(current_paragraph_lines))
+            current_paragraph_lines = []
+
+    def process_blockquote():
+        nonlocal in_blockquote, blockquote_lines
+        if blockquote_lines:
+            p = document.add_paragraph(style='Quote')
+            add_formatted_runs(p, ' '.join(blockquote_lines))
+            blockquote_lines = []
+        in_blockquote = False
+
+    def process_list():
+        nonlocal in_list, list_lines
+        if list_lines:
+            # This is still simplified and needs proper list parsing
+            for item_line in list_lines:
+                indent_level = len(item_line) - len(item_line.lstrip(' '))
+                stripped_line = item_line.lstrip(' ')
                 if stripped_line.startswith('- '):
                     list_text = stripped_line[2:]
-                    list_style = f'List Bullet {indent_level // 2 + 1}' if indent_level > 0 else 'List Bullet'
+                    # Cap list level at 3
+                    level = min(indent_level // 2 + 1, 3)
+                    list_style = f'List Bullet {level}' if level > 1 else 'List Bullet'
                     add_formatted_runs(document.add_paragraph(style=list_style), list_text)
-                    current_list_type = 'bullet'
-                    current_indent_level = indent_level
-                elif re.match(r'^\\d+\. ', stripped_line):
+                elif re.match(r'^\d+\. ', stripped_line):
                     list_text = stripped_line.split('. ', 1)[1]
-                    list_style = f'List Number {indent_level // 2 + 1}' if indent_level > 0 else 'List Number'
+                    # Cap list level at 3
+                    level = min(indent_level // 2 + 1, 3)
+                    list_style = f'List Number {level}' if level > 1 else 'List Number'
                     add_formatted_runs(document.add_paragraph(style=list_style), list_text)
-                    current_list_type = 'number'
-                    current_indent_level = indent_level
-                else:
-                    # Handle continuation of list item or new paragraph
-                    # This is a simplification and might not handle all cases correctly
-                    if current_list_type:
-                        # If it's a continuation of a list item, add to the last paragraph
-                        # This is not ideal, as it creates a new paragraph.
-                        # A better approach would be to append to the last run.
-                        # For now, we create a new paragraph with the same style.
-                        if current_list_type == 'bullet':
-                            list_style = f'List Bullet {current_indent_level // 2 + 1}' if current_indent_level > 0 else 'List Bullet'
-                            add_formatted_runs(document.add_paragraph(style=list_style), stripped_line)
-                        else:
-                            list_style = f'List Number {current_indent_level // 2 + 1}' if current_indent_level > 0 else 'List Number'
-                            add_formatted_runs(document.add_paragraph(style=list_style), stripped_line)
-                    else:
-                        add_formatted_runs(document.add_paragraph(), stripped_line)
-        elif first_line == '---':
+                else: # Continuation of list item
+                    add_formatted_runs(document.add_paragraph(), stripped_line) # This is not ideal
+            list_lines = []
+        in_list = False
+
+    for line in lines:
+        stripped_line = line.strip()
+
+        # Handle blank lines
+        if stripped_line == '':
+            process_current_paragraph()
+            process_blockquote()
+            process_list()
+            document.add_paragraph('') # Add a blank paragraph for separation
+            continue
+
+        # Code block handling
+        if line.startswith('```'):
+            process_current_paragraph()
+            process_blockquote()
+            process_list()
+            if in_code_block:
+                p = document.add_paragraph()
+                run = p.add_run('\n'.join(code_block_content))
+                run.font.name = 'Courier New'
+                run.font.size = Pt(10)
+                code_block_content = []
+                in_code_block = False
+            else:
+                in_code_block = True
+            continue
+
+        if in_code_block:
+            code_block_content.append(line)
+            continue
+
+        # Blockquote handling
+        if line.startswith('> '):
+            process_current_paragraph()
+            process_list()
+            blockquote_lines.append(line[2:])
+            in_blockquote = True
+            continue
+        elif in_blockquote and not line.startswith('> '): # End of blockquote
+            process_blockquote()
+
+        # List handling
+        if line.startswith('- ') or re.match(r'^\d+\. ', line.lstrip()):
+            process_current_paragraph()
+            process_blockquote()
+            list_lines.append(line)
+            in_list = True
+            continue
+        elif in_list and not (line.startswith('- ') or re.match(r'^\d+\. ', line.lstrip())): # End of list
+            process_list()
+
+        # Headings
+        if line.startswith('# '):
+            process_current_paragraph()
+            process_blockquote()
+            process_list()
+            document.add_heading(line[2:], level=1)
+        elif line.startswith('## '):
+            process_current_paragraph()
+            process_blockquote()
+            process_list()
+            document.add_heading(line[3:], level=2)
+        elif line.startswith('### '):
+            process_current_paragraph()
+            process_blockquote()
+            process_list()
+            document.add_heading(line[4:], level=3)
+        # Horizontal Rule
+        elif line == '---':
+            process_current_paragraph()
+            process_blockquote()
+            process_list()
             add_horizontal_rule(document.add_paragraph())
-        elif re.match(r'!\[([^\]]*)\]\(([^)]*)\)', first_line):
-            match = re.match(r'!\[([^\]]*)\]\(([^)]*)\)', first_line)
+        # Images
+        elif re.match(r'!\[([^\]]*)\]\(([^)]*)\)', line):
+            process_current_paragraph()
+            process_blockquote()
+            process_list()
+            match = re.match(r'!\[([^\]]*)\]\(([^)]*)\)', line)
             alt_text = match.group(1)
-            full_url_string = match.group(2) # This contains URL and dimensions
+            full_url_string = match.group(2)
 
             url = full_url_string
             width = None
             height = None
 
-            # Check for dimensions
             dimension_match = re.search(r' =(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)', full_url_string)
             if dimension_match:
                 width = float(dimension_match.group(1))
                 height = float(dimension_match.group(2))
-                url = full_url_string.split(' =')[0] # Extract URL without dimensions
+                url = full_url_string.split(' =')[0]
 
             add_image_from_url(document, url, width, height)
-        elif block.strip() == '':
-            document.add_paragraph('')
+        # Regular paragraph text
         else:
-            # Regular paragraph, handle line breaks
-            p = document.add_paragraph()
-            for i, line in enumerate(lines):
-                add_formatted_runs(p, line)
-                if line.endswith('  ') and i < len(lines) - 1:
-                    p.add_run().add_break()
+            current_paragraph_lines.append(line)
+
+    # Process any remaining content at the end of the document
+    process_current_paragraph()
+    process_blockquote()
+    process_list()
+
+    docx_file_path = os.path.splitext(md_file_path)[0] + '.docx'
+    document.save(docx_file_path)
+    print(f"Successfully converted {md_file_path} to {docx_file_path}")
 
     docx_file_path = os.path.splitext(md_file_path)[0] + '.docx'
     document.save(docx_file_path)

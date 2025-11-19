@@ -26,9 +26,39 @@ This project provides a Python script to convert Markdown files to Microsoft Wor
 
 ## Usage
 
-There are two ways to use this script: directly with Python or with Docker.
+There are three ways to use this converter: as a standalone executable, directly with Python, or with Docker.
 
-### Directly with Python
+### Method 1: Standalone Executable (Recommended)
+
+This is the easiest way to use the converter without needing to install Python or any dependencies on your system.
+
+**1. Build the Executable**
+
+First, you need to build the executable. This requires Python to be installed on your system for the one-time build process.
+
+Run the `build.py` script:
+```bash
+python3 build.py
+```
+This script will install the necessary dependencies and create a standalone executable named `md_to_docx` inside a new `dist` directory.
+
+**2. Run the Executable**
+
+Once the build is complete, you can use the `md_to_docx` executable to convert your files.
+
+```bash
+./dist/md_to_docx <your_markdown_file.md>
+```
+
+For example:
+```bash
+./dist/md_to_docx input.md
+```
+This will generate a new file named `input.docx` in the same directory.
+
+### Method 2: Directly with Python (for Developers)
+
+If you are a developer and want to run the script from the source, you can use Python directly.
 
 **1. Installation**
 
@@ -54,7 +84,7 @@ python convert.py input.md
 
 This will generate a new file named `input.docx` in the same directory.
 
-### With Docker
+### Method 3: With Docker (for Developers)
 
 If you have Docker and Docker Compose installed, you can use the provided Docker setup to run the conversion in a containerized environment.
 

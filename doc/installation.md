@@ -2,73 +2,80 @@
 
 This document provides instructions on how to set up and install the Markdown to DOCX converter.
 
-## Prerequisites
-
-Before you begin, ensure you have the following installed on your system:
-
-*   **Python 3.9+**: The script is developed and tested with Python 3.9 and above.
-*   **pip**: Python's package installer (usually comes with Python).
-*   **Docker and Docker Compose** (Optional, for containerized usage): If you plan to use the Docker setup, you need Docker and Docker Compose installed.
-
 ## Installation Methods
 
-You can install and use this converter in two ways: directly with Python or using Docker.
+There are three primary ways to use this converter. Choose the one that best fits your needs.
 
-### Method 1: Direct Python Installation
+1.  **Standalone Executable**: The recommended method for most users.
+2.  **Direct Python Installation**: For developers who want to run from source.
+3.  **Docker**: For developers who prefer a containerized environment.
 
-This method is recommended if you prefer to run the script directly on your system using Python.
+---
 
-1.  **Clone the Repository** (if applicable):
-    If you obtained the project as a Git repository, clone it to your local machine:
-    ```bash
-    git clone https://github.com/your-repo/md_to_doc.git
-    cd md_to_doc
-    ```
-    (Replace `https://github.com/your-repo/md_to_doc.git` with the actual repository URL if available.)
+### Method 1: Standalone Executable (Recommended)
 
-2.  **Install Dependencies**:
-    Navigate to the project's root directory (where `requirements.txt` is located) and install the required Python libraries using pip:
-    ```bash
-    pip install -r requirements.txt
-    ```
-    This command will install `python-docx`, `markdown`, and `requests`.
+This method bundles the converter into a single executable file. You only need to run a build script once, and then you can use the converter without managing Python dependencies directly.
 
-3.  **Verify Installation**:
-    You can verify the installation by running the conversion script on a sample Markdown file. Refer to `how_to_use.md` for usage instructions.
+**Prerequisites for Building**:
+*   **Python 3.9+**: Required only for the one-time build process.
+*   **pip**: Python's package installer.
 
-### Method 2: Docker Installation (Recommended for Isolation)
+**1. Build the Executable**
+Navigate to the project's root directory and run the `build.py` script:
+```bash
+python3 build.py
+```
+This command will:
+1.  Create a temporary Python virtual environment.
+2.  Install all necessary dependencies (`pyinstaller`, `python-docx`, etc.).
+3.  Use PyInstaller to package the script into a single executable.
 
-This method is recommended if you prefer to run the converter in an isolated containerized environment using Docker.
+The final executable, `md_to_docx`, will be located in the `dist/` directory.
 
-1.  **Ensure Docker is Running**:
-    Make sure your Docker daemon is running. You can check its status by running:
-    ```bash
-    docker info
-    ```
+**2. Run the Converter**
+After the build is complete, you can run the converter from the project's root directory as follows:
+```bash
+./dist/md_to_docx <your_markdown_file.md>
+```
+You can also copy the `md_to_docx` executable to another location (e.g., `/usr/local/bin`) to make it accessible from anywhere on your system.
 
-2.  **Navigate to Project Directory**:
-    Open your terminal and navigate to the root directory of this project (where `Dockerfile` and `docker-compose.yml` are located).
+---
 
-3.  **Build and Run the Container**:
-    Use Docker Compose to build the image and run the converter. The `--build` flag ensures that Docker rebuilds the image, incorporating any changes in `Dockerfile` or `env.yaml`.
-    ```bash
-    docker compose up --build
-    ```
-    The first time you run this, it might take some time as Docker downloads the base image and sets up the Conda environment.
+### Method 2: Direct Python Installation (for Developers)
 
-4.  **Output**:
-    The `input.docx` file (or whatever your output file is named) will be generated in your project directory on your host machine, thanks to the volume mapping defined in `docker-compose.yml`.
+This method is for developers who want to run the script directly from the source code.
 
-## Updating Dependencies
+**Prerequisites**:
+*   **Python 3.9+**
+*   **pip**
 
-If the project's dependencies change, you should update your environment:
+**1. Install Dependencies**
+Navigate to the project's root directory and install the required Python libraries from `requirements.txt`:
+```bash
+pip install -r requirements.txt
+```
 
-*   **For Direct Python Installation**:
-    ```bash
-    pip install -r requirements.txt --upgrade
-    ```
-*   **For Docker Installation**:
-    Rebuild the Docker image:
-    ```bash
-    docker compose up --build
-    ```
+**2. Run the Script**
+You can now run the `convert.py` script directly:
+```bash
+python convert.py <your_markdown_file.md>
+```
+
+---
+
+### Method 3: Docker Installation (for Developers)
+
+This method is for developers who prefer to run the converter in an isolated, containerized environment.
+
+**Prerequisites**:
+*   **Docker and Docker Compose**
+
+**1. Build and Run the Container**
+Navigate to the project's root directory and use Docker Compose to build the image and run the converter:
+```bash
+docker compose up --build
+```
+This command will build the Docker image based on the `Dockerfile`, set up the environment as defined in `env.yaml`, and execute the conversion.
+
+**2. Output**
+The generated `.docx` file will appear in your project directory on your host machine.

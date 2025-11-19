@@ -1,3 +1,4 @@
 markdown
 python-docx
 requests
+pyinstaller
