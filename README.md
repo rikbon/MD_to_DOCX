@@ -23,6 +23,7 @@ This project provides a Python script to convert Markdown files to Microsoft Wor
     *   Horizontal Rules (`---`)
 *   Automatically generates a Table of Contents (TOC) at the beginning of the document.
     *   **Note:** The TOC is a placeholder that needs to be updated in Microsoft Word. Right-click on the TOC and select "Update Field".
+*   **CLI Support:** Specify input and output files via command line arguments.
 
 ## Usage
 
@@ -38,7 +39,7 @@ First, you need to build the executable. This requires Python to be installed on
 
 Run the `build.py` script:
 ```bash
-python3 build.py
+python build.py
 ```
 This script will install the necessary dependencies and create a standalone executable named `md_to_docx` inside a new `dist` directory.
 
@@ -50,11 +51,11 @@ Once the build is complete, you can use the `md_to_docx` executable to convert y
 ./dist/md_to_docx <your_markdown_file.md>
 ```
 
-For example:
+You can also specify an output file:
+
 ```bash
-./dist/md_to_docx input.md
+./dist/md_to_docx input.md -o output.docx
 ```
-This will generate a new file named `input.docx` in the same directory.
 
 ### Method 2: Directly with Python (for Developers)
 
@@ -82,7 +83,11 @@ For example:
 python convert.py input.md
 ```
 
-This will generate a new file named `input.docx` in the same directory.
+You can also specify the output file name:
+
+```bash
+python convert.py input.md --output custom_name.docx
+```
 
 ### Method 3: With Docker (for Developers)
 
@@ -107,7 +112,7 @@ The generated `input.docx` file will be available in your project directory on y
 The `convert.py` script uses the following Python libraries:
 
 *   [`python-docx`](https://python-docx.readthedocs.io/en/latest/): To create and manipulate Microsoft Word (.docx) files.
-*   [`markdown`](https://pypi.org/project/Markdown/): To provide a basic parsing of the markdown file (although the script currently uses a simple line-by-line parsing approach).
+*   [`requests`](https://pypi.org/project/requests/): To download images referenced in the markdown.
 
 The script reads the Markdown file line by line, identifies headings, paragraphs, and bold text, and adds them to a new DOCX document. It also inserts a Table of Contents placeholder at the beginning of the document.
 

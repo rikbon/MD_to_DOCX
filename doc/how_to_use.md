@@ -25,6 +25,11 @@ Let's say you have a Markdown file named `my_document.md`. You would run the fol
 ```
 The script will generate a new file named `my_document.docx` in the same directory.
 
+You can also specify the output filename:
+```bash
+./dist/md_to_docx my_document.md -o custom_name.docx
+```
+
 ---
 
 ## Method 2: Using the Python Script Directly (for Developers)
@@ -42,6 +47,11 @@ To convert a Markdown file, execute the `convert.py` script and pass the path to
 python convert.py my_document.md
 ```
 This will generate `my_document.docx` in the same directory.
+
+You can also specify the output filename:
+```bash
+python convert.py my_document.md --output custom_name.docx
+```
 
 ---
 
