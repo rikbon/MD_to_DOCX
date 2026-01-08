@@ -70,12 +70,16 @@ This method is for developers who prefer to run the converter in an isolated, co
 **Prerequisites**:
 *   **Docker and Docker Compose**
 
-**1. Build and Run the Container**
-Navigate to the project's root directory and use Docker Compose to build the image and run the converter:
+**1. Build the Image**
+Navigate to the project's root directory and build the Docker image:
 ```bash
-docker compose up --build
+docker compose build
 ```
-This command will build the Docker image based on the `Dockerfile`, set up the environment as defined in `env.yaml`, and execute the conversion.
+This command will build the Docker image using a lightweight Python base image and install the required dependencies from `requirements.txt`.
 
-**2. Output**
-The generated `.docx` file will appear in your project directory on your host machine.
+**2. Run the Converter**
+You can now run the converter using `docker compose run`. 
+```bash
+docker compose run --rm converter <your_markdown_file.md>
+```
+The `--rm` flag is recommended to automatically remove the container after the script finishes, keeping your system clean.

@@ -1,18 +1,18 @@
-# Use a Miniconda base image
-FROM continuumio/miniconda3
+# Use a lightweight Python base image
+FROM python:3.9-slim
 
 # Set the working directory
 WORKDIR /app
 
-# Copy the environment file
-COPY env.yaml .
+# Install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Create the conda environment
-RUN conda env create -f env.yaml
-
-# Copy the application files
+# Copy the application
 COPY convert.py .
-COPY input.md .
 
-# Activate the conda environment and set the entrypoint
-CMD ["/bin/bash", "-c", "source activate md-to-doc && python convert.py input.md"]
+# Set the entrypoint to python
+ENTRYPOINT ["python", "convert.py"]
+
+# Default command shows help
+CMD ["--help"]

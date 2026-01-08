@@ -1,6 +1,9 @@
-version: '3.8'
+name: md_to_docx
 services:
   converter:
     build: .
     volumes:
       - .:/app
+    # Keep the container running or allow overriding command easily
+    # But since ENTRYPOINT is set, 'command' here would be arguments to the entrypoint
+    # Leaving it empty means it defaults to CMD ["--help"] from Dockerfile

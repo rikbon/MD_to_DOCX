@@ -62,11 +62,11 @@ After running this command, try executing the file again.
 *   **Future Improvements**: More robust parsing for complex Markdown is a planned future improvement.
 
 ### Issue: Docker Container Exits with Code 1
-**Issue**: When running `docker compose up`, the container exits with code 1.
+**Issue**: When running `docker compose run`, the container exits with an error.
 **Reason**: This usually indicates an error during the execution of the script inside the container. This could be due to:
-*   **Missing Dependencies**: The Conda environment might not have all the necessary Python packages installed.
+*   **Missing Dependencies**: The `requirements.txt` might be missing packages.
 *   **Script Errors**: There might be a syntax error or a runtime error in the `convert.py` script.
 **Solution**:
-*   **Rebuild Docker Image**: Ensure you rebuild the Docker image after any changes to `requirements.txt`, `env.yaml`, or `convert.py`. Run `docker compose up --build`.
-*   **Check Logs**: Examine the Docker container logs for more specific error messages. You can often see the Python traceback in the output.
-*   **Verify `env.yaml` and `requirements.txt`**: Ensure these files correctly list all required dependencies.
+*   **Rebuild Docker Image**: Ensure you rebuild the Docker image after any changes to `requirements.txt` or `convert.py`. Run `docker compose build`.
+*   **Check Logs**: The output should show the Python traceback.
+*   **Verify `requirements.txt`**: Ensure this file correctly lists all required dependencies.

@@ -91,21 +91,31 @@ python convert.py input.md --output custom_name.docx
 
 ### Method 3: With Docker (for Developers)
 
-If you have Docker and Docker Compose installed, you can use the provided Docker setup to run the conversion in a containerized environment.
+If you have Docker and Docker Compose installed, you can run the conversion in a containerized environment.
 
-**1. Build and run the container**
+**1. Build the container**
 
-From the project's root directory, run the following command:
+From the project's root directory, run:
 
 ```bash
-docker compose up
+docker compose build
 ```
 
-This will build the Docker image, create the Conda environment with the necessary dependencies, and run the conversion on the `input.md` file.
+**2. Run the conversion**
 
-**2. Output**
+You can then run the converter using `docker compose run`. You must mount the current directory to access the input and output files. The `docker-compose.yml` already handles the volume mapping.
 
-The generated `input.docx` file will be available in your project directory on your host machine.
+```bash
+docker compose run --rm converter <your_markdown_file.md>
+```
+
+For example:
+
+```bash
+docker compose run --rm converter input.md -o output.docx
+```
+
+The `--rm` flag cleans up the container after execution. The generated `output.docx` will be available in your current directory.
 
 ## How it works
 

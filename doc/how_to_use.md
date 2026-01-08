@@ -5,6 +5,7 @@ This document provides detailed instructions on how to use the `md_to_doc` conve
 There are two primary ways to run the conversion:
 1.  **Using the Standalone Executable** (Recommended for most users)
 2.  **Using the Python Script Directly** (For developers)
+3.  **Using Docker** (For containerized execution)
 
 ---
 
@@ -52,6 +53,35 @@ You can also specify the output filename:
 ```bash
 python convert.py my_document.md --output custom_name.docx
 ```
+
+---
+
+## Method 3: Using Docker (for Developers)
+
+This method ensures you run the converter in an isolated environment without modifying your local system's Python setup.
+
+### Prerequisites
+*   **Docker and Docker Compose** installed.
+
+### 1. Build the Image
+```bash
+docker compose build
+```
+
+### 2. Run the Converter
+Use `docker compose run` to execute the script inside the container. You need to map the current directory to the container so it can read your input file and write the output file. The provided `docker-compose.yml` handles this volume mapping for you.
+
+**Example:**
+```bash
+docker compose run --rm converter my_document.md
+```
+
+You can also specify the output filename:
+```bash
+docker compose run --rm converter my_document.md -o custom_name.docx
+```
+
+The `--rm` flag removes the temporary container after execution.
 
 ---
 
